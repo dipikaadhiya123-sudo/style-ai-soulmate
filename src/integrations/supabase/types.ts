@@ -22,6 +22,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           share_slug: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -93,6 +95,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -117,7 +120,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           occasion: string
           rationale: string | null
           saved: boolean
@@ -128,10 +131,11 @@ export type Database = {
           title: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           occasion: string
           rationale?: string | null
           saved?: boolean
@@ -145,7 +149,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           occasion?: string
           rationale?: string | null
           saved?: boolean
@@ -176,6 +180,7 @@ export type Database = {
           updated_at: string
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           ai_analysis?: Json | null
           body_photo_path?: string | null
@@ -229,6 +234,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -276,6 +282,7 @@ export type Database = {
           result_image_path: string | null
           share_slug: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -310,6 +317,7 @@ export type Database = {
           suggestions: Json | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           items?: Json | null
