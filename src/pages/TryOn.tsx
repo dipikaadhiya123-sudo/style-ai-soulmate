@@ -219,9 +219,6 @@ export default function TryOn() {
   // user confirm the correct garment before spending an AI generation credit.
   const startGenerate = async () => {
     if (!user) return toast.error("Please sign in.");
-    if (!isRealAiTryOnUnlocked(basicPreviewCount)) {
-      return toast.message("Use all 5 free Basic Previews today to unlock realistic AI try-on.");
-    }
     if (!photoFile) return toast.error("Add your photo.");
     const productInput = productUrl.trim();
     const url = extractHttpUrl(productInput);
@@ -285,9 +282,6 @@ export default function TryOn() {
 
   const runGeneration = async (chosen: { imageUrl: string; label?: string }) => {
     if (!user || !photoFile) return;
-    if (!isRealAiTryOnUnlocked(basicPreviewCount)) {
-      return toast.message("Use all 5 free Basic Previews today to unlock realistic AI try-on.");
-    }
     setGenerating(true);
     setResultUrl(null);
     setResultPath(null);
@@ -713,9 +707,7 @@ export default function TryOn() {
       )}
 
       <p className="text-xs text-muted-foreground mb-6">
-        {canUseRealTryOn
-          ? "Realistic AI try-on is unlocked. It uses metered AI services and may create costs for the app owner; no customer checkout is configured."
-          : `Use ${BASIC_PREVIEW_DAILY_LIMIT - basicPreviewCount} more free Basic Preview${BASIC_PREVIEW_DAILY_LIMIT - basicPreviewCount === 1 ? "" : "s"} today to unlock realistic AI try-on.`}
+        Realistic AI try-on is available right away, but uses metered AI and may create costs for the app owner. Basic Preview is separate, free, and does not change your clothes.
       </p>
 
       {itemDataUrl && !generating && !resolving && (
@@ -729,9 +721,7 @@ export default function TryOn() {
             ? <><Loader2 className="w-5 h-5 animate-spin" /> Rendering your try-on…</>
             : !photoFile
               ? <><Sparkles className="w-5 h-5" /> Add your photo to generate</>
-              : !canUseRealTryOn
-                ? <><Sparkles className="w-5 h-5" /> Unlock after 5 free previews</>
-                : <><Sparkles className="w-5 h-5" /> Generate realistic AI try-on</>}
+              : <><Sparkles className="w-5 h-5" /> Generate realistic AI try-on</>}
         </Button>
       )}
 

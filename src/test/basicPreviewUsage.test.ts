@@ -27,8 +27,9 @@ describe("device-local Basic Preview daily limit", () => {
     expect(getDailyBasicPreviewCount("user-123", storage, date)).toBe(5);
   });
 
-  it("unlocks realistic AI only after all five free previews are used", () => {
-    expect(isRealAiTryOnUnlocked(4)).toBe(false);
+  it("allows realistic AI try-on immediately without consuming Basic Previews", () => {
+    expect(isRealAiTryOnUnlocked(0)).toBe(true);
+    expect(isRealAiTryOnUnlocked(4)).toBe(true);
     expect(isRealAiTryOnUnlocked(5)).toBe(true);
   });
 });

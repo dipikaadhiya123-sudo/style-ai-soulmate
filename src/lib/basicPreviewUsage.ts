@@ -2,7 +2,7 @@ export const BASIC_PREVIEW_DAILY_LIMIT = 5;
 
 export function isRealAiTryOnUnlocked(basicPreviewCount: number) {
   return Number.isFinite(basicPreviewCount)
-    && Math.floor(basicPreviewCount) >= BASIC_PREVIEW_DAILY_LIMIT;
+    && Math.floor(basicPreviewCount) >= 0;
 }
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
