@@ -629,11 +629,6 @@ export default function TryOn() {
                   : <><Sparkles className="w-4 h-4" /> Find product & try on</>}
           </Button>
         )}
-        {canGenerateProductInput && !canUseRealTryOn && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            Use all 5 free Basic Previews today to unlock realistic AI try-on. The daily count is stored on this device.
-          </p>
-        )}
       </div>
 
 
