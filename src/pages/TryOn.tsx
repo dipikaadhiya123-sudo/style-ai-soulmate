@@ -40,6 +40,8 @@ export default function TryOn() {
   const [resultPath, setResultPath] = useState<string | null>(null);
   const [basicPreview, setBasicPreview] = useState<{ garmentUrl: string | null; reason: string } | null>(null);
   const [basicFallbackUrl, setBasicFallbackUrl] = useState<string | null>(null);
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [retryInput, setRetryInput] = useState<{ imageUrl: string; label?: string } | null>(null);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const [detected, setDetected] = useState<{ label: string; category: string } | null>(null);
@@ -175,6 +177,8 @@ export default function TryOn() {
   const resetResult = () => {
     setBasicPreview(null);
     setBasicFallbackUrl(null);
+    setGenerationError(null);
+    setRetryInput(null);
     setResultUrl(null);
     setResultPath(null);
     setSavedSlug(null);
@@ -282,6 +286,8 @@ export default function TryOn() {
 
   const runGeneration = async (chosen: { imageUrl: string; label?: string }) => {
     if (!user || !photoFile) return;
+    setRetryInput(chosen);
+    setGenerationError(null);
     setGenerating(true);
     setResultUrl(null);
     setResultPath(null);
@@ -339,11 +345,25 @@ export default function TryOn() {
 
       setShowAvailability(false);
       toast.success("Try-on ready");
-    } catch (e: any) {
-      toast.error(e?.message ?? "Failed to generate");
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Failed to generate";
+      setGenerationError(message);
+      setBasicPreview((current) => current ?? { garmentUrl: chosen.imageUrl, reason: "AI_UNAVAILABLE" });
+      if (!basicFallbackUrl) {
+        await showComposedPreview(chosen.imageUrl, "AI_UNAVAILABLE", chosen.label);
+      }
+      toast.error(message);
     } finally {
       setGenerating(false);
     }
+  };
+
+  const retryRealTryOn = () => {
+    if (retryInput) {
+      void runGeneration(retryInput);
+      return;
+    }
+    void startGenerate();
   };
 
   const confirmAndGenerate = () => {
@@ -357,7 +377,7 @@ export default function TryOn() {
   // canvas (no AI, no bill), uploads it so it can be saved and shared like a
   // normal result. Falls back silently to the labeled card if composition fails.
   const showComposedPreview = async (garmentUrl: string | null, reason: string, label?: string) => {
-    if (!user || !photoPreview || !garmentUrl) return;
+    if (!user || !photoPreview || !photoFile || !garmentUrl) return;
     try {
       const composed = await composeBasicPreviewImage(photoPreview, garmentUrl, reason);
       if (!composed) return;
@@ -369,7 +389,7 @@ export default function TryOn() {
       setResultUrl(composed.dataUrl);
       setBasicFallbackUrl(composed.dataUrl);
       try {
-        const beforeDataUrl = await fileToDataUrl(photoFile!);
+        const beforeDataUrl = await fileToDataUrl(photoFile);
         addHistory({
           beforeUrl: beforeDataUrl,
           afterUrl: composed.dataUrl,
@@ -730,6 +750,12 @@ export default function TryOn() {
           <p className="text-xs text-muted-foreground mb-4">
             This is not a realistic AI try-on. It places your photo beside the product photo; it does not change the clothes in your image.
           </p>
+          {generationError && (
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>AI try-on failed. Your Basic Preview is still here. {generationError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <PhotoFigure src={photoPreview} alt="Your photo" caption="Before · Your photo" />
             <PhotoFigure src={basicPreview.garmentUrl} alt="Product photo" caption="Product photo" contain />
@@ -737,9 +763,12 @@ export default function TryOn() {
           <p className="mt-3 text-[11px] text-muted-foreground">
             {basicPreviewRemaining} free previews left today on this device. This count is stored in your browser and can be reset or bypassed on another device.
           </p>
-          {itemDataUrl && <Button variant="outline" className="mt-4 w-full" onClick={generate} disabled={generating}>
-            <Sparkles className="w-4 h-4" /> Try realistic AI try-on again
-          </Button>}
+          {(itemDataUrl || canGenerateFromLink || retryInput) && (
+            <Button variant="outline" className="mt-4 w-full" onClick={retryRealTryOn} disabled={generating}>
+              {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              {generating ? "Retrying realistic AI try-on…" : "Retry realistic AI try-on"}
+            </Button>
+          )}
         </motion.div>
       )}
 
@@ -758,6 +787,12 @@ export default function TryOn() {
               {basicPreviewReasonCopy(basicPreview.reason)} This is not a realistic AI try-on — your photo and the
               product photo are shown together; the clothes in your image were not changed.
             </p>
+          )}
+          {generationError && (
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>AI try-on failed. Your Basic Preview is still here. {generationError}</span>
+            </div>
           )}
 
           <div className={cn("grid gap-3 mb-5", basicFallbackUrl && resultUrl !== basicFallbackUrl ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}>
@@ -799,9 +834,10 @@ export default function TryOn() {
             <Button variant="outline" onClick={() => setShowAvailability((s) => !s)}>
               <Store className="w-4 h-4" /> {showAvailability ? "Hide stores" : "Find in stores"}
             </Button>
-            {basicPreview && (itemDataUrl || canGenerateFromLink) && (
-              <Button variant="outline" onClick={generate} disabled={generating}>
-                <Sparkles className="w-4 h-4" /> Try realistic AI try-on again
+            {basicPreview && (itemDataUrl || canGenerateFromLink || retryInput) && (
+              <Button variant="outline" onClick={retryRealTryOn} disabled={generating}>
+                {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {generating ? "Retrying realistic AI try-on…" : "Retry realistic AI try-on"}
               </Button>
             )}
           </div>
