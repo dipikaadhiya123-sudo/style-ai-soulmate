@@ -763,12 +763,10 @@ export default function TryOn() {
           <p className="mt-3 text-[11px] text-muted-foreground">
             {basicPreviewRemaining} free previews left today on this device. This count is stored in your browser and can be reset or bypassed on another device.
           </p>
-          {(itemDataUrl || canGenerateFromLink || retryInput) && (
-            <Button variant="outline" className="mt-4 w-full" onClick={retryRealTryOn} disabled={generating}>
-              {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              {generating ? "Retrying realistic AI try-on…" : "Retry realistic AI try-on"}
-            </Button>
-          )}
+          <Button variant="outline" className="mt-4 w-full" onClick={retryRealTryOn} disabled={generating}>
+            {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {generating ? "Retrying realistic AI try-on…" : "Retry realistic AI try-on"}
+          </Button>
         </motion.div>
       )}
 
@@ -834,7 +832,7 @@ export default function TryOn() {
             <Button variant="outline" onClick={() => setShowAvailability((s) => !s)}>
               <Store className="w-4 h-4" /> {showAvailability ? "Hide stores" : "Find in stores"}
             </Button>
-            {basicPreview && (itemDataUrl || canGenerateFromLink || retryInput) && (
+            {basicPreview && (
               <Button variant="outline" onClick={retryRealTryOn} disabled={generating}>
                 {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {generating ? "Retrying realistic AI try-on…" : "Retry realistic AI try-on"}
